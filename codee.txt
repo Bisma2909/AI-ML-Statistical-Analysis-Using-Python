@@ -1,0 +1,208 @@
+# ================= IMPORT LIBRARIES =================
+
+import pandas as pd
+import numpy as np
+import matplotlib.pyplot as plt
+from scipy.stats import norm
+
+# ================= LOAD DATASET =================
+
+# Google Colab upload method
+from google.colab import files
+
+uploaded = files.upload()
+
+# Get uploaded filename
+file_name = list(uploaded.keys())[0]
+
+# Read CSV file
+df = pd.read_csv(file_name)
+
+# ================= SHOW DATA =================
+
+print("First rows of dataset:\n")
+print(df.head())
+
+# ================= CLEAN COLUMN NAMES =================
+
+df.columns = df.columns.str.strip()
+
+print("\nColumns in Dataset:")
+print(df.columns)
+
+# ================= HANDLE MISSING VALUES =================
+
+print("\nMissing Values:\n")
+print(df.isnull().sum())
+
+# Remove missing rows
+df = df.dropna()
+
+# ================= CHECK REQUIRED COLUMNS =================
+
+required_columns = ['MathScore', 'ReadingScore', 'WritingScore']
+
+for col in required_columns:
+    if col not in df.columns:
+        print(f"❌ Column Missing: {col}")
+        exit()
+
+# ================= CALCULATE STATISTICS =================
+
+# Math
+math_mean = df['MathScore'].mean()
+math_mode = df['MathScore'].mode().iloc[0]
+math_std = df['MathScore'].std()
+
+# Reading
+reading_mean = df['ReadingScore'].mean()
+reading_mode = df['ReadingScore'].mode().iloc[0]
+reading_std = df['ReadingScore'].std()
+
+# Writing
+writing_mean = df['WritingScore'].mean()
+writing_mode = df['WritingScore'].mode().iloc[0]
+writing_std = df['WritingScore'].std()
+
+# ================= PRINT RESULTS =================
+
+print("\n===== Statistical Results =====")
+
+print(f"\nMath Scores")
+print(f"Mean     : {math_mean:.2f}")
+print(f"Mode     : {math_mode}")
+print(f"Std Dev  : {math_std:.2f}")
+
+print(f"\nReading Scores")
+print(f"Mean     : {reading_mean:.2f}")
+print(f"Mode     : {reading_mode}")
+print(f"Std Dev  : {reading_std:.2f}")
+
+print(f"\nWriting Scores")
+print(f"Mean     : {writing_mean:.2f}")
+print(f"Mode     : {writing_mode}")
+print(f"Std Dev  : {writing_std:.2f}")
+
+# ================= PLOT HISTOGRAMS =================
+
+plt.figure(figsize=(18, 5))
+
+# ---------- Math ----------
+plt.subplot(1, 3, 1)
+
+plt.hist(
+    df['MathScore'],
+    bins=20,
+    color='blue',
+    edgecolor='black',
+    density=True
+)
+
+x = np.linspace(
+    df['MathScore'].min(),
+    df['MathScore'].max(),
+    100
+)
+
+plt.plot(
+    x,
+    norm.pdf(x, math_mean, math_std),
+    color='red',
+    linestyle='--',
+    label='Normal Curve'
+)
+
+plt.title('Math Score Distribution')
+plt.xlabel('Math Score')
+plt.ylabel('Density')
+plt.legend()
+
+# ---------- Reading ----------
+plt.subplot(1, 3, 2)
+
+plt.hist(
+    df['ReadingScore'],
+    bins=20,
+    color='green',
+    edgecolor='black',
+    density=True
+)
+
+x = np.linspace(
+    df['ReadingScore'].min(),
+    df['ReadingScore'].max(),
+    100
+)
+
+plt.plot(
+    x,
+    norm.pdf(x, reading_mean, reading_std),
+    color='red',
+    linestyle='--',
+    label='Normal Curve'
+)
+
+plt.title('Reading Score Distribution')
+plt.xlabel('Reading Score')
+plt.ylabel('Density')
+plt.legend()
+
+# ---------- Writing ----------
+plt.subplot(1, 3, 3)
+
+plt.hist(
+    df['WritingScore'],
+    bins=20,
+    color='orange',
+    edgecolor='black',
+    density=True
+)
+
+x = np.linspace(
+    df['WritingScore'].min(),
+    df['WritingScore'].max(),
+    100
+)
+
+plt.plot(
+    x,
+    norm.pdf(x, writing_mean, writing_std),
+    color='red',
+    linestyle='--',
+    label='Normal Curve'
+)
+
+plt.title('Writing Score Distribution')
+plt.xlabel('Writing Score')
+plt.ylabel('Density')
+plt.legend()
+
+plt.tight_layout()
+plt.show()
+
+# ================= INTERPRETATION =================
+
+print("\n===== Interpretation =====")
+
+print(
+    f"1. Average Math Score = {math_mean:.2f}, "
+    f"Most common score = {math_mode}, "
+    f"Variability = {math_std:.2f}"
+)
+
+print(
+    f"2. Average Reading Score = {reading_mean:.2f}, "
+    f"Most common score = {reading_mode}, "
+    f"Variability = {reading_std:.2f}"
+)
+
+print(
+    f"3. Average Writing Score = {writing_mean:.2f}, "
+    f"Most common score = {writing_mode}, "
+    f"Variability = {writing_std:.2f}"
+)
+
+print(
+    "4. If red curve matches histogram shape, "
+    "data is approximately normally distributed."
+)
